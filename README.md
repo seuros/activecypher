@@ -470,6 +470,12 @@ For setting up Neo4j and Memgraph databases and direct command-line access, see 
 
 ## Contributing
 
+[Dictator](https://crates.io/crates/dictator) runs as a git pre-commit hook on staged changes (rules in `.dictate.toml`). Enable it once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 Bug reports and pull requests are welcome on GitHub at https://github.com/seuros/activecypher. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the code of conduct.
 
 ## License
