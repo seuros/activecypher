@@ -16,46 +16,49 @@ module ActiveCypher
     end
 
     initializer 'active_cypher.load_multi_db' do |_app|
-      configs = ActiveCypher::CypherConfig.for('*')
+      ActiveSupport.on_load(:active_cypher) do
+        configs = ActiveCypher::CypherConfig.for('*')
 
-      # First, create pools for all configurations
-      connection_pools = {}
-      configs.each do |name, cfg|
-        connection_pools[name.to_sym] = ActiveCypher::ConnectionPool.new(cfg)
-      end
+        # First, create pools for all configurations
+        connection_pools = {}
+        configs.each do |name, cfg|
+          connection_pools[name.to_sym] = ActiveCypher::ConnectionPool.new(cfg)
+        end
 
-      # Register all pools under their own names with the database key
-      connection_pools.each do |name, pool|
-        # Store the pool with db_key only
-        ActiveCypher::Base.connection_handler.set(name, pool)
-      end
+        # Register all pools under their own names with the database key
+        connection_pools.each do |name, pool|
+          # Store the pool with db_key only
+          ActiveCypher::Base.connection_handler.set(name, pool)
+        end
 
-      # Register default roles (writing, reading)
-      # Use primary pool if available, otherwise use the first pool
-      default_db_key = :primary
-      default_pool = connection_pools[:primary] || connection_pools.values.first
-      default_db_key = connection_pools.keys.first unless connection_pools.key?(:primary)
+        # Register default roles (writing, reading)
+        # Use primary pool if available, otherwise use the first pool
+        default_db_key = :primary
+        default_pool = connection_pools[:primary] || connection_pools.values.first
+        default_db_key = connection_pools.keys.first unless connection_pools.key?(:primary)
 
-      if default_pool
-        # Store the default pool with db_key only
-        ActiveCypher::Base.connection_handler.set(default_db_key, default_pool)
-      end
+        if default_pool
+          # Store the default pool with db_key only
+          ActiveCypher::Base.connection_handler.set(default_db_key, default_pool)
+        end
 
-      # Find all abstract node base classes with connects_to mappings
-      ObjectSpace.each_object(Class) do |klass|
-        next unless klass < ActiveCypher::Base
-        next unless klass.abstract_class?
-        next if klass.connects_to_mappings.empty?
+        # Find all abstract node base classes with connects_to mappings
+        ObjectSpace.each_object(Class) do |klass|
+          next unless klass < ActiveCypher::Base
+          next unless klass.abstract_class?
+          next if klass.connects_to_mappings.empty?
 
-        # Register pools for each role in connects_to mapping
-        klass.connects_to_mappings.each_value do |conn_name|
-          conn_name = conn_name.to_s.to_sym
-          pool = connection_pools[conn_name]
-          next unless pool
+          # Register pools for each role in connects_to mapping
+          klass.connects_to_mappings.each_value do |conn_name|
+            conn_name = conn_name.to_s.to_sym
+            pool = connection_pools[conn_name]
+            next unless pool
 
-          # Only create a new pool if one doesn't exist for this role and db_key combination
-          # Format: set(db_key, role, shard, pool)
-          ActiveCypher::Base.connection_handler.set(conn_name, pool) unless ActiveCypher::Base.connection_handler.pool(conn_name)
+            # Only create a new pool if one doesn't exist for this role and db_key combination
+            # Format: set(db_key, role, shard, pool)
+            handler = ActiveCypher::Base.connection_handler
+            handler.set(conn_name, pool) unless handler.pool(conn_name)
+          end
         end
       end
     end
