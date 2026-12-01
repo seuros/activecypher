@@ -22,6 +22,7 @@ class RailtieBootTest < ActiveSupport::TestCase
 
     result = JSON.parse(stdout.lines.last)
     refute result['base_loaded_at_boot'], 'ActiveCypher::Base (ActiveModel) loaded during boot'
-    assert_equal({ 'primary' => 'ActiveCypher::ConnectionPool', 'neo4j' => 'ActiveCypher::ConnectionPool' }, result['pools'])
+    pool = 'ActiveCypher::ConnectionPool'
+    assert_equal({ 'primary' => pool, 'neo4j' => pool }, result['pools'])
   end
 end

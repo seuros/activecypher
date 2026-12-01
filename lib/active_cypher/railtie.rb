@@ -56,7 +56,8 @@ module ActiveCypher
 
             # Only create a new pool if one doesn't exist for this role and db_key combination
             # Format: set(db_key, role, shard, pool)
-            ActiveCypher::Base.connection_handler.set(conn_name, pool) unless ActiveCypher::Base.connection_handler.pool(conn_name)
+            handler = ActiveCypher::Base.connection_handler
+            handler.set(conn_name, pool) unless handler.pool(conn_name)
           end
         end
       end
