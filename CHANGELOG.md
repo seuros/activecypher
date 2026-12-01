@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [0.15.6](https://github.com/seuros/activecypher/compare/active_cypher/v0.15.5...active_cypher/v0.15.6) (2026-12-01)
+
+
+### Bug Fixes
+
+* register connection pools when ActiveCypher::Base loads, not during boot ([#93](https://github.com/seuros/activecypher/issues/93)) ([cbba9f9](https://github.com/seuros/activecypher/commit/cbba9f923302056218228482d55855f04c3380b3))
+
 ## [0.15.5](https://github.com/seuros/activecypher/compare/active_cypher/v0.15.4...active_cypher/v0.15.5) (2026-09-19)
 
 

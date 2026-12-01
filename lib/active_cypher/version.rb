@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module ActiveCypher
-  VERSION = '0.15.5'
+  VERSION = '0.15.6'
 
   def self.gem_version
     Gem::Version.new VERSION
